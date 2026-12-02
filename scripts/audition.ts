@@ -10,7 +10,7 @@
 // Calls go through OpenRouter. The key comes from OPENROUTER_API_KEY or, in a
 // cloud session, is added by the network proxy. Results go to audition/*.local.json.
 
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { castChart } from '../src/astro/ephemeris';
 import { localParts, localToUtc } from '../src/astro/time';
 import { composePlate } from '../src/plate/compose';
@@ -106,7 +106,7 @@ async function call(model: string, user: string): Promise<{ text: string; cost?:
       model,
       messages: [{ role: 'system', content: system }, { role: 'user', content: user }],
       response_format: { type: 'json_schema', json_schema: { name: 'plate', strict: true, schema: VOICED_SCHEMA } },
-      max_tokens: 8000,
+      max_tokens: 4000,
       usage: { include: true },
       // Only providers that don't keep or train on prompts.
       provider: { data_collection: 'deny', require_parameters: false },
@@ -127,15 +127,19 @@ async function run(model: string, job: (typeof jobs)[number]): Promise<Result> {
       const problems = voiced ? checkVoiced(voiced, job.plate, myth, job.history) : ['reply is not the JSON asked for'];
       return { model, plate: job.plate.id, ok: !problems.length, problems, ms: Date.now() - t0, cost, text, voiced };
     } catch (e) {
-      if (attempt < 1) continue;
+      if (attempt < 2) { await new Promise((r) => setTimeout(r, 5000 * (attempt + 1))); continue; }
       return { model, plate: job.plate.id, ok: false, problems: ['call failed'], ms: Date.now() - t0, error: (e as Error).message };
     }
   }
 }
 
-const tasks = MODELS.flatMap((m) => jobs.map((j) => () => run(m, j)));
-const results: Result[] = [];
-await Promise.all(Array.from({ length: 6 }, async () => {
+// --only-failed keeps the readings already in OUT and runs just the ones that failed.
+const previous: Result[] = process.argv.includes('--only-failed') && existsSync(OUT) ? JSON.parse(readFileSync(OUT, 'utf8')).results : [];
+const done = (m: string, id: string) => previous.some((r) => r.ok && r.model === m && r.plate === id);
+const tasks = MODELS.flatMap((m) => jobs.filter((j) => !done(m, j.plate.id)).map((j) => () => run(m, j)));
+const results: Result[] = previous.filter((r) => done(r.model, r.plate));
+// OpenRouter reserves credit for every call in flight, so a few at a time.
+await Promise.all(Array.from({ length: 3 }, async () => {
   for (let t = tasks.shift(); t; t = tasks.shift()) {
     const r = await t();
     results.push(r);
