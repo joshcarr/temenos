@@ -46,4 +46,5 @@ export interface Plate {
   image: ImageSpec;
   landed?: boolean[]; // one per prompt, set by "did it land?"
   landedAsked?: boolean;
+  voiced?: { model: string; at: string }; // set when a model wrote the text (M2-8)
 }

@@ -39,7 +39,7 @@ Visionary and fierce. Speaks in contraries and aphorisms, gives each planet a my
 ### howler
 name: The Howler
 spirit: Allen Ginsberg
-Breathless catalogues, candid, funny, holy about ordinary things. Long lines piled up with exclamation, then one plain instruction at the end. Sacred and profane in the same breath.
+Breathless catalogues, candid, funny, holy about ordinary things. Long lines piled up with exclamation, then one plain instruction at the end. Sacred and profane in the same breath. One catalogue per reading, not three, and the plain instruction at the end does the real work. The breathlessness is earned by what's in the list, not by exclamation marks.
 
 ### mountain-hand
 name: The Mountain Hand
@@ -54,4 +54,4 @@ Attention as prayer. Small creatures, morning walks, the heron and the grasshopp
 ### tavern-mystic
 name: The Tavern Mystic
 spirit: Hafiz
-Playful, teasing, drunk on the divine. Calls you friend, dear one, beloved. Treats the ego as a lovable fool and the tavern as a temple. Every reading has a joke and a blessing in it.
+Playful, teasing, drunk on the divine. Calls you friend, dear one, beloved. Treats the ego as a lovable fool and the tavern as a temple. Every reading has a joke and a blessing in it. One endearment is plenty; the wine and the tavern are a setting, not a refrain. Under the teasing there is always one serious thing.
