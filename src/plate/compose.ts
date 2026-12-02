@@ -55,12 +55,15 @@ export const YESTERDAY_THRESHOLDS = [
 
 const lower = (f: Figure) => f.toLowerCase();
 
-/** Weight from "did it land?" marks: gently up for landed, gently down otherwise, never to zero. */
+/**
+ * Weight from "did it land?" marks: gently up for landed, gently down otherwise, never to zero.
+ * A Plate with nothing marked says nothing: until December 2026 that's what Skip saved.
+ */
 export function landedFactor(history: Plate[], matches: (p: Plate, promptIndex: number) => boolean): number {
   let yes = 0;
   let no = 0;
   for (const p of history) {
-    if (!p.landedAsked || !p.landed) continue;
+    if (!p.landedAsked || !p.landed?.some(Boolean)) continue;
     p.landed.forEach((hit, i) => {
       if (matches(p, i)) hit ? yes++ : no++;
     });

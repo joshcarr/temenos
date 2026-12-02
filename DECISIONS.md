@@ -190,3 +190,11 @@ Schema-checked JSON, word counts checked on the phone, wild cards checked agains
 ## M2-10. Choosing the model by reading, not by leaderboard
 
 At two or three calls a day every candidate costs between cents and a few dollars a month, so the choice is about how well each one writes the voices. Round one: 8 Plates voiced by Sonnet 5.5, Opus 5.5, OpenAI's and Google's current flagships, GLM-5.2 and Kimi K2.6, all through OpenRouter, read blind; you keep three. Round two: those three voice 30 Plates beside the hand-written readings. Haiku was dropped because its only advantage is price.
+
+## M2-11. "Did it land?" asks which one landed most, once a morning
+
+**Problem.** Your backup showed the marks weren't saying much. On Plates you marked, nearly every prompt landed (42 of 44 figure prompts, 41 of 44 wild cards). Skip saved the same thing as marking nothing, so 29 skips counted as "nothing landed" and quietly pushed down whichever voices happened to be on skipped mornings: the Engraver landed on 8 of 8 marked prompts, but 8 of 28 once the skips counted. And a Yesterday's Dusk + Dawn morning meant two separate screens the next day before you could draw.
+
+**Effect on you.** One screen asks "Which one landed most?" with one tap for each Plate from your last sitting, usually Yesterday's Dusk and Dawn together. Leave one blank if nothing stood out. Older Plates you never answered aren't queued up afterwards. Skip saves nothing, and a Plate with nothing marked no longer lowers anything, which also clears the old skips from your history.
+
+**Why.** One pick out of four is a real choice, so it tells the app what stands out rather than four near-certain yeses. It also feeds M2-6, the line telling the model what lands. Rejected: keeping a tap per prompt (little signal), and a separate "none of them" answer (it would be confused with the old skips, and leaving a Plate blank already says it).

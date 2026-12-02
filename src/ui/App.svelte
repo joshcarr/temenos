@@ -5,6 +5,7 @@
   import { localDateKey, localParts, localToUtc, previousDateKey } from '../astro/time';
   import { library } from '../library/load';
   import { composePlate, defaultSession, type PlateSettings } from '../plate/compose';
+  import { answerLanded, landedToAsk } from '../plate/landed';
   import type { Plate, Session } from '../plate/types';
   import { backupFileName, makeBackup, parseBackup, platesToRestore } from '../store/backup';
   import {
@@ -38,12 +39,8 @@
   const plateId = $derived(session === 'yesterdays-dusk' ? `${previousDateKey(today)}:yesterdays-dusk` : `${today}:${session}`);
   const current = $derived(plates.find((p) => p.id === plateId));
   const sessions = $derived<Session[]>(hour < 14 ? ['dawn', 'dusk', 'yesterdays-dusk'] : ['dawn', 'dusk']);
-  const toAsk = $derived(
-    // Only ask at a later sitting: a Plate drawn in the last few hours is still being written.
-    current ? undefined : [...plates]
-      .filter((p) => p.id !== plateId && !p.landedAsked && !p.fallow && now.getTime() - Date.parse(p.drawnAt) > 4 * 3600_000)
-      .sort((a, b) => (a.drawnAt < b.drawnAt ? 1 : -1))[0],
-  );
+  // Only ask at a later sitting: a Plate drawn in the last few hours is still being written.
+  const toAsk = $derived(current ? { sitting: [], stale: [] } : landedToAsk(plates, plateId, now));
 
   $effect(() => {
     document.documentElement.classList.toggle('dawn', session === 'dawn');
@@ -115,10 +112,13 @@
     }
   }
 
-  async function markLanded(p: Plate, landed: boolean[]) {
-    const updated = { ...$state.snapshot(p), landed, landedAsked: true } as Plate;
-    await savePlate(updated);
-    plates = plates.map((x) => (x.id === p.id ? updated : x));
+  /** One answer per Plate in the sitting; older unasked Plates are retired as skipped. */
+  async function markLanded(picks: (number | undefined)[]) {
+    const { sitting, stale } = $state.snapshot(toAsk) as typeof toAsk;
+    const updated = [...sitting.map((p, j) => answerLanded(p, picks[j])), ...stale.map((p) => answerLanded(p, undefined))];
+    await savePlates(updated);
+    const byId = new Map(updated.map((p) => [p.id, p]));
+    plates = plates.map((x) => byId.get(x.id) ?? x);
   }
 
   async function finishOnboarding(p: Profile) {
@@ -220,9 +220,9 @@
           {#if skyNow.season}<span class="season">Season · {skyNow.season}</span>{/if}
         </div>
       {/if}
-      {#if toAsk}
-        {#key toAsk.id}
-          <Landed plate={toAsk} label={`${fmtDate(toAsk.dateKey)} · ${sessionLabel[toAsk.session]}`} onDone={(l) => markLanded(toAsk!, l)} />
+      {#if toAsk.sitting.length}
+        {#key toAsk.sitting.map((p) => p.id).join()}
+          <Landed plates={toAsk.sitting} labelFor={(p) => `${fmtDate(p.dateKey)} · ${sessionLabel[p.session]}`} onDone={markLanded} />
         {/key}
       {:else}
         <button class="draw" onclick={() => draw()} disabled={busy}>
